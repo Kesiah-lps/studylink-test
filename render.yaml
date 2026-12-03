@@ -1,0 +1,22 @@
+# Render "Blueprint" : crée en un clic le serveur C# + la base PostgreSQL.
+# Render → New → Blueprint → choisir ce dépôt → Apply.
+services:
+  - type: web
+    name: studylink
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/state
+    envVars:
+      - key: ConnectionStrings__StudyLink
+        fromDatabase:
+          name: studylink-db
+          property: connectionString
+      - key: Database__Provider
+        value: PostgreSQL
+      - key: Demo__Seed
+        value: "true"
+
+databases:
+  - name: studylink-db
+    plan: free

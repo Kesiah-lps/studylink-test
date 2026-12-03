@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>StudyLink</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Un fournisseur EF Core par moteur de base de données.
+         Le moteur utilisé est choisi dans appsettings.json (Database:Provider). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+    <PackageReference Include="MySql.EntityFrameworkCore" Version="10.*" />
+    <!-- Pour les migrations (dotnet ef migrations add ...) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ne pas publier la base SQLite locale -->
+    <Content Remove="*.db;*.db-shm;*.db-wal" />
+  </ItemGroup>
+
+</Project>
