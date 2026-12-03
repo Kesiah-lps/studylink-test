@@ -491,3 +491,27 @@ p { margin: 0; }
   .topbar .who { min-width: 0; }
   .app-content { padding: 26px 18px; }
 }
+
+/* ---------- Correctifs mobile ---------- */
+@media (max-width: 900px) {
+  /* Inscription : garder un ordre logique quand le formulaire passe sur une colonne */
+  #signup-form .form-grid > [data-f="prenom"] { order: 1; }
+  #signup-form .form-grid > [data-f="nom"] { order: 2; }
+  #signup-form .form-grid > [data-f="email"] { order: 3; }
+  #signup-form .form-grid > [data-f="annee"] { order: 4; }
+  #signup-form .form-grid > [data-f="password"] { order: 5; }
+  #signup-form .form-grid > [data-f="confirm"] { order: 6; }
+}
+@media (max-width: 640px) {
+  /* Notifications : le panneau prend toute la largeur de l'écran au lieu de déborder */
+  .notif-panel { position: fixed; left: 12px; right: 12px; top: 76px; width: auto; max-width: none; }
+  .notif-list { max-height: calc(100vh - 160px); }
+}
+
+/* ---------- Décisions de réunion ---------- */
+/* Blocs de l'accueil sans bords */
+.tile, .tile.featured { border-color: transparent; }
+.tile:hover { border-color: transparent; }
+/* Icônes des blocs et des infos (calendrier, lieu, matière, statut) : tout en bleu */
+.ic-box, .ic-box.lilac, .ic-box.green { background: var(--blue-100); color: var(--blue-text); }
+.info-row .ic, .session .when .ic, .slot-card .ic { color: var(--blue-text); }
