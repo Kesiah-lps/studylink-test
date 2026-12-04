@@ -115,8 +115,21 @@
 
       var booking = false;
       function book(id) {
-        if (booking) return; booking = true;
-        SL.reserveSlot(id, me.id).then(function (r) { booking = false; booked(r); });
+        if (booking) return;
+        var s = SL.getSlot(id); if (!s) return;
+        var a = SL.getUser(s.auteurId), offre = s.type === "offre";
+        // Petite fenêtre de confirmation avant de réserver
+        var texte = (offre
+            ? "Tu vas réserver le cours de <b>" + SL.esc(s.matiere) + "</b> avec <b>" + SL.esc(SL.fullName(a)) + "</b>"
+            : "Tu vas aider <b>" + SL.esc(SL.fullName(a)) + "</b> en <b>" + SL.esc(s.matiere) + "</b>") +
+          "<br>" + SL.esc(SL.fmtLong(s.date)) + " · " + SL.esc(s.debut) + " – " + SL.esc(s.fin) + " · " + SL.esc(s.lieu) +
+          "<br><br>" + SL.esc(SL.fullName(a).split(" ")[0]) + " sera prévenu(e) tout de suite.";
+        UI.confirmDialog(offre ? "Réserver ce cours ?" : "Proposer ton aide ?", texte, offre ? "Oui, je réserve" : "Oui, je peux aider")
+          .then(function (ok) {
+            if (!ok) return;
+            booking = true;
+            SL.reserveSlot(id, me.id).then(function (r) { booking = false; booked(r); });
+          });
       }
       function booked(r) {
         if (!r.ok) { UI.toast(r.error); SL.refresh().then(render, render); return; }
