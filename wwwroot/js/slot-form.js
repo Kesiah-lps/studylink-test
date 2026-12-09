@@ -7,14 +7,16 @@ function initSlotForm(type) {
   // Remplissage des listes
   var dl = document.getElementById("matieres-list");
   dl.innerHTML = SL.MATIERES.map(function (m) { return '<option value="' + m + '">'; }).join("");
-  UI.fillSelect(document.getElementById("annee"), SL.ANNEES, type === "offre" ? "Choisir l’année visée" : "Choisir ton année");
+  // L'année n'est demandée que pour une demande d'aide (pour une aide proposée, on affiche le niveau du tuteur)
+  var anneeSel = document.getElementById("annee");
+  if (anneeSel) UI.fillSelect(anneeSel, SL.ANNEES, "Choisir ton année");
   UI.fillSelect(document.getElementById("lieu"), SL.LIEUX, "Choisir un lieu");
   var times = UI.timeOptions(8, 20, 30);
   UI.fillSelect(document.getElementById("debut"), times, "-- : --");
   UI.fillSelect(document.getElementById("fin"), times, "-- : --");
   var date = document.getElementById("date");
   date.min = SL.todayISO();
-  if (type === "demande") document.getElementById("annee").value = me.annee;
+  if (anneeSel && me) anneeSel.value = me.annee;
 
   // Pré-remplissage depuis l'URL (?matiere=...)
   var pre = SL.param("matiere"); if (pre) document.getElementById("matiere").value = pre;
@@ -37,7 +39,7 @@ function initSlotForm(type) {
     e.preventDefault();
     var errs = {
       matiere: v("matiere") ? "" : "Indique la matière.",
-      annee: v("annee") ? "" : "Choisis une année.",
+      annee: !anneeSel || v("annee") ? "" : "Choisis une année.",
       date: !v("date") ? "Choisis une date." : v("date") < SL.todayISO() ? "La date est déjà passée." : "",
       debut: v("debut") ? "" : "Heure de début requise.",
       fin: !v("fin") ? "Heure de fin requise." : v("fin") <= v("debut") ? "La fin doit être après le début." : "",
@@ -56,7 +58,7 @@ function initSlotForm(type) {
     var mat = v("matiere");
     var known = SL.MATIERES.find(function (m) { return m.toLowerCase() === mat.toLowerCase(); });
     var btn = form.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
-    SL.createSlot({ type: type, matiere: known || mat, annee: v("annee"), date: v("date"),
+    SL.createSlot({ type: type, matiere: known || mat, annee: anneeSel ? v("annee") : ((me && me.annee) || ""), date: v("date"),
       debut: v("debut"), fin: v("fin"), lieu: v("lieu"), details: v("details") }).then(function (r) {
       if (btn) btn.disabled = false;
       if (!r.ok) {

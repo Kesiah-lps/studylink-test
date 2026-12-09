@@ -56,7 +56,7 @@
       function roleText(s) {
         var other = SL.getUser(SL.otherOf(s, me.id));
         var iHelp = SL.helperOf(s) === me.id;
-        if (!other) return s.type === "offre" ? "Cours proposé · en attente d’un étudiant" : "Demande d’aide · en attente d’un tuteur";
+        if (!other) return s.type === "offre" ? "Aide proposée · en attente d’un étudiant" : "Demande d’aide · en attente d’un tuteur";
         return iHelp ? "Tu aides <strong>" + SL.esc(SL.fullName(other)) + "</strong>" : "Tu es aidé·e par <strong>" + SL.esc(SL.fullName(other)) + "</strong>";
       }
       function status(s) {
@@ -83,7 +83,7 @@
         var stars = s.rating ? '<span class="stars-view" title="Note">' + "★★★★★".slice(0, s.rating) + '<span style="color:#e2d9e4">' + "★★★★★".slice(s.rating) + "</span></span>" : "";
         return '<article class="session' + (toValidate ? " to-validate" : "") + '" data-id="' + s.id + '">' +
           '<div class="date-block ' + (past ? "grey" : s.type === "offre" ? "lilac" : "") + '"><span class="d">' + SL.dayNum(s.date) + '</span><span class="m">' + SL.monthShort(s.date) + "</span></div>" +
-          "<div><h3>" + SL.esc(s.matiere) + " " + status(s) + ' <span class="chip ' + (s.type === "offre" ? "lilac" : "blue") + '">' + (s.type === "offre" ? "Cours proposé" : "Demande d’aide") + "</span> " + stars + "</h3>" +
+          "<div><h3>" + SL.esc(s.matiere) + " " + status(s) + ' <span class="chip ' + (s.type === "offre" ? "offre" : "demande") + '">' + UI.typeLabel(s.type === "offre") + "</span> " + stars + "</h3>" +
           '<div class="who-line">' + roleText(s) + "</div>" +
           '<div class="when"><span>' + UI.icon("calendar") + SL.fmtShort(s.date) + "</span><span>" + UI.icon("clock") + s.debut + " – " + s.fin + "</span><span>" + UI.icon("pin") + SL.esc(s.lieu) + "</span></div>" +
           (s.feedback ? '<div class="muted" style="font-size:13px;margin-top:6px;font-style:italic">« ' + SL.esc(s.feedback) + " »</div>" : "") +

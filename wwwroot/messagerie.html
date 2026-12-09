@@ -39,7 +39,7 @@
 
       function renderList() {
         var convs = SL.conversationsFor(me.id).filter(function (c) {
-          return !q || SL.fullName(otherIn(c)).toLowerCase().indexOf(q) > -1;
+          return !q || SL.norm(SL.fullName(otherIn(c))).indexOf(q) > -1;
         });
         document.getElementById("convs").innerHTML = convs.length ? convs.map(function (c) {
           var o = otherIn(c), last = c.messages[c.messages.length - 1], n = c.id === current ? 0 : SL.unreadIn(c, me.id);
@@ -92,19 +92,19 @@
         var a = e.target.closest(".conv"); if (!a) return;
         e.preventDefault(); current = a.dataset.id; history.replaceState(null, "", "?c=" + current); renderAll();
       });
-      document.getElementById("conv-q").addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); renderList(); });
+      document.getElementById("conv-q").addEventListener("input", function (e) { q = SL.norm(e.target.value.trim()); renderList(); });
 
       document.getElementById("new-conv").onclick = function () {
         var users = SL.load().users.filter(function (u) { return u.id !== me.id; }).sort(function (a, b) { return a.prenom.localeCompare(b.prenom); });
         var m = UI.modal('<h2 style="font-size:22px">Nouvelle conversation</h2><p class="modal-sub" style="text-align:left">Choisis un étudiant.</p>' +
           '<input class="input" id="u-q" placeholder="Rechercher un étudiant" style="margin-top:16px" autofocus><div id="u-list" style="margin-top:12px;max-height:320px;overflow:auto"></div>', { size: "sm" });
         function draw(f) {
-          m.el.querySelector("#u-list").innerHTML = users.filter(function (u) { return !f || SL.fullName(u).toLowerCase().indexOf(f) > -1; }).map(function (u) {
+          m.el.querySelector("#u-list").innerHTML = users.filter(function (u) { return !f || SL.norm(SL.fullName(u)).indexOf(f) > -1; }).map(function (u) {
             return '<a class="conv" data-u="' + u.id + '" style="border-radius:10px"><div class="avatar sm round pink">' + SL.initials(u) + '</div><div class="c-body"><div class="c-name">' + SL.esc(SL.fullName(u)) + '</div><div class="c-last">' + SL.esc(u.annee) + " · " + SL.esc((u.aide || []).join(", ") || "ENSC") + "</div></div></a>";
           }).join("");
         }
         draw("");
-        m.el.querySelector("#u-q").addEventListener("input", function (e) { draw(e.target.value.trim().toLowerCase()); });
+        m.el.querySelector("#u-q").addEventListener("input", function (e) { draw(SL.norm(e.target.value.trim())); });
         m.el.querySelector("#u-list").addEventListener("click", function (e) {
           var a = e.target.closest("[data-u]"); if (!a) return;
           SL.getOrCreateConversation(me.id, a.dataset.u).then(function (cid) {

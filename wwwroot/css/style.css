@@ -515,3 +515,39 @@ p { margin: 0; }
 /* Icônes des blocs et des infos (calendrier, lieu, matière, statut) : tout en bleu */
 .ic-box, .ic-box.lilac, .ic-box.green { background: var(--blue-100); color: var(--blue-text); }
 .info-row .ic, .session .when .ic, .slot-card .ic { color: var(--blue-text); }
+
+
+/* ===== Aides proposées (vert) / Demandes d'aide (rose) ===== */
+:root { --offre: #1f8a54; --offre-bg: #dcf3e6; --demande: #c2306a; --demande-bg: #fde1ec; }
+.chip.offre { background: var(--offre-bg); color: var(--offre); }
+.chip.demande { background: var(--demande-bg); color: var(--demande); }
+.avatar.offre { background: var(--offre-bg); color: var(--offre); }
+.avatar.demande { background: var(--demande-bg); color: var(--demande); }
+.tab.active.offre { background: var(--offre-bg); color: var(--offre); }
+.tab.active.demande { background: var(--demande-bg); color: var(--demande); }
+.slot-card.offre { border-top: 6px solid var(--offre); }
+.slot-card.demande { border-top: 6px solid var(--demande); }
+.slot-card.mine { background: #fbfafc; }
+.slot-type { display: flex; gap: 6px; flex-wrap: wrap; }
+.slot-card .slot-subject { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 12px 0 0; color: var(--text); }
+.slot-level { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+.slot-level .ic { width: 16px; height: 16px; }
+.slot-card .slot-person { margin-top: 12px; }
+.slot-card .slot-person .name { font-size: 15px; }
+.slot-card .avatar { width: 40px; height: 40px; font-size: 13px; }
+.modal .ok-icon.warn { background: var(--demande-bg); color: var(--demande); }
+
+/* Tuiles de l'accueil : toute la carte est cliquable */
+a.tile { text-decoration: none; color: inherit; cursor: pointer; }
+a.tile:hover .btn-soft { background: var(--pink-100); }
+a.tile:focus-visible { outline: 3px solid #8b506855; outline-offset: 2px; }
+
+/* Page politique de confidentialité */
+.legal { max-width: 820px; margin: 0 auto; padding: 40px 24px 60px; line-height: 1.65; }
+.legal h1 { font-size: 30px; margin-bottom: 6px; }
+.legal h2 { font-size: 19px; margin: 30px 0 10px; }
+.legal p, .legal li { font-size: 15px; }
+.legal ul { padding-left: 20px; margin: 8px 0; }
+.legal table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.legal th, .legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+.legal th { background: var(--pink-50); }

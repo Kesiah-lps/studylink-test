@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité · StudyLink</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+</head>
+
+<body>
+  <header id="site-header"></header>
+
+  <main class="legal">
+    <h1>Politique de confidentialité</h1>
+    <p class="muted">Dernière mise à jour : décembre 2026</p>
+
+    <p>StudyLink est une plateforme d’entraide entre étudiantes et étudiants de l’ENSC, réalisée dans le cadre d’un projet
+      transpromotion. Cette page explique quelles données nous utilisons, pourquoi, et comment exercer tes droits
+      (Règlement général sur la protection des données, RGPD).</p>
+
+    <h2>1. Qui est responsable de tes données ?</h2>
+    <p>L’équipe projet StudyLink (ENSC, Bordeaux INP). Contact : <a href="mailto:studylink@ensc.fr">studylink@ensc.fr</a>.
+      <!-- À VALIDER : adresse de contact réelle. --></p>
+
+    <h2>2. Quelles données et pourquoi ?</h2>
+    <table>
+      <thead><tr><th>Données</th><th>Pourquoi</th><th>Base légale</th></tr></thead>
+      <tbody>
+        <tr><td>Prénom, nom, adresse @ensc.fr, année d’étude</td><td>Créer ton compte, vérifier que tu es étudiant·e de l’ENSC, t’identifier auprès des autres</td><td>Consentement (case cochée à l’inscription)</td></tr>
+        <tr><td>Mot de passe</td><td>Sécuriser ton compte. Il est stocké uniquement sous forme chiffrée (hachage) : personne ne peut le lire.</td><td>Consentement</td></tr>
+        <tr><td>Présentation, matières, affichage Étudiant/Étudiante (facultatifs)</td><td>Aider les autres à te trouver et te prévenir quand une aide ou une demande correspond à tes matières</td><td>Consentement</td></tr>
+        <tr><td>Créneaux, séances, notes et commentaires</td><td>Organiser les séances d’entraide</td><td>Consentement</td></tr>
+        <tr><td>Messages</td><td>Permettre aux participants de s’organiser</td><td>Consentement</td></tr>
+      </tbody>
+    </table>
+    <p>Nous ne collectons <strong>aucune</strong> donnée de localisation, aucune photo, aucun numéro de téléphone et aucune donnée sensible.
+      Ne partage pas d’informations sensibles (santé, etc.) dans les messages.</p>
+
+    <h2>3. Qui peut voir tes données ?</h2>
+    <ul>
+      <li><strong>Les autres étudiants connectés</strong> voient ton prénom, ton nom, ton année, ta présentation, tes matières et tes créneaux. Ils ne voient <strong>pas</strong> ton adresse e-mail.</li>
+      <li><strong>Les messages</strong> ne sont visibles que par les deux personnes de la conversation.</li>
+      <li>Aucune donnée n’est vendue, utilisée pour de la publicité ou transmise à des tiers, en dehors de l’hébergeur du site (Render), qui agit pour notre compte.</li>
+    </ul>
+
+    <h2>4. Combien de temps ?</h2>
+    <p>Tes données sont conservées tant que ton compte existe. Tu peux le supprimer à tout moment : ton profil, tes créneaux,
+      tes conversations et tes notifications sont alors effacés immédiatement. Les comptes inactifs seront supprimés à la fin du projet.</p>
+
+    <h2>5. Cookies</h2>
+    <p>StudyLink utilise <strong>un seul cookie</strong>, <code>studylink_auth</code>, strictement nécessaire pour te garder connecté·e (14 jours).
+      Il ne sert ni à la publicité ni à la mesure d’audience : c’est pourquoi aucun bandeau de consentement n’est nécessaire.
+      Aucun outil de suivi (Google Analytics, réseaux sociaux…) n’est utilisé.</p>
+
+    <h2>6. Sécurité</h2>
+    <ul>
+      <li>Connexion chiffrée (HTTPS) et cookie de session protégé (HttpOnly).</li>
+      <li>Mots de passe hachés, jamais stockés en clair.</li>
+      <li>Chaque action est vérifiée par le serveur : personne ne peut modifier les séances ni lire les messages des autres.</li>
+    </ul>
+
+    <h2>7. Tes droits</h2>
+    <p>Tu peux à tout moment :</p>
+    <ul>
+      <li><strong>consulter et corriger</strong> tes informations dans « Mon profil » ;</li>
+      <li><strong>supprimer ton compte</strong> et toutes tes données (droit à l’effacement) : « Mon profil » → « Supprimer mon compte » ;</li>
+      <li><strong>retirer ton consentement</strong> en supprimant ton compte ;</li>
+      <li>nous écrire pour toute question, ou pour obtenir une copie de tes données, à <a href="mailto:studylink@ensc.fr">studylink@ensc.fr</a>.</li>
+    </ul>
+    <p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener" target="_blank">cnil.fr</a>).</p>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script>
+  SL.onReady(function () {
+      UI.publicHeader("");
+      UI.publicFooter();
+  });
+  </script>
+</body>
+</html>

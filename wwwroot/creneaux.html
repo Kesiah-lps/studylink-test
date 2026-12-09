@@ -28,7 +28,7 @@
 
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="all">Tout</button>
-      <button class="tab" data-tab="offre">Cours proposés</button>
+      <button class="tab" data-tab="offre">Aides proposées</button>
       <button class="tab" data-tab="demande">Demandes d'aide</button>
     </div>
     <p class="result-count" id="count"></p>
@@ -43,20 +43,21 @@
       var state = { tab: SL.param("tab") || "all", q: "", matiere: SL.param("matiere") || "", annee: "", dispo: "" };
 
       var selM = document.getElementById("f-matiere");
-      selM.innerHTML = '<option value="">Matière : toutes</option>' + SL.MATIERES.map(function (m) { return "<option>" + m + "</option>"; }).join("");
+      var extra = SL.load().slots.map(function (s) { return s.matiere; }).filter(function (m, i, arr) { return m && SL.MATIERES.indexOf(m) === -1 && arr.indexOf(m) === i; });
+      selM.innerHTML = '<option value="">Matière : toutes</option>' + SL.MATIERES.concat(extra).map(function (m) { return "<option>" + SL.esc(m) + "</option>"; }).join("");
       selM.value = state.matiere;
 
       function filtered() {
         var limit = state.dispo ? SL.addDays(+state.dispo) : null;
-        var q = state.q.trim().toLowerCase();
-        return SL.availableSlots(me.id).filter(function (s) {
+        var q = SL.norm(state.q.trim());
+        return SL.availableSlots(me.id, true).filter(function (s) {
           if (state.tab !== "all" && s.type !== state.tab) return false;
-          if (state.matiere && s.matiere !== state.matiere) return false;
-          if (state.annee && s.annee !== state.annee) return false;
+          if (state.matiere && SL.norm(s.matiere) !== SL.norm(state.matiere)) return false;
+          if (state.annee && (SL.getUser(s.auteurId) || {}).annee !== state.annee) return false;
           if (limit && s.date > limit) return false;
           if (q) {
             var a = SL.getUser(s.auteurId);
-            var hay = (s.matiere + " " + s.details + " " + SL.fullName(a)).toLowerCase();
+            var hay = SL.norm(s.matiere + " " + s.details + " " + s.lieu + " " + SL.fullName(a));
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
@@ -66,10 +67,11 @@
       function render() {
         document.querySelectorAll(".tab").forEach(function (t) {
           t.classList.toggle("active", t.dataset.tab === state.tab);
-          t.classList.toggle("blue", t.dataset.tab === "demande");
+          t.classList.toggle("offre", t.dataset.tab === "offre");
+          t.classList.toggle("demande", t.dataset.tab === "demande");
         });
         var list = filtered();
-        var label = state.tab === "offre" ? ["cours proposé", "cours proposés"] : state.tab === "demande" ? ["demande d’aide", "demandes d’aide"] : ["créneau disponible", "créneaux disponibles"];
+        var label = state.tab === "offre" ? ["aide proposée", "aides proposées"] : state.tab === "demande" ? ["demande d’aide", "demandes d’aide"] : ["créneau disponible", "créneaux disponibles"];
         document.getElementById("count").textContent = list.length + " " + label[list.length > 1 ? 1 : 0];
         var grid = document.getElementById("grid");
         grid.innerHTML = list.length ? list.map(UI.slotCard).join("") :
@@ -91,22 +93,24 @@
       });
 
       function showInfo(id) {
-        var s = SL.getSlot(id), a = SL.getUser(s.auteurId), offre = s.type === "offre";
+        var s = SL.getSlot(id); if (!s) return;
+        var a = SL.getUser(s.auteurId) || {}, offre = s.type === "offre", cls = offre ? "offre" : "demande", mine = SL.isMine(s);
         var m = UI.modal(
-          '<div class="modal-center"><span class="chip ' + (offre ? "lilac" : "blue") + '">' + (offre ? "Cours proposé" : "Demande d’aide") + "</span>" +
-          '<h2 style="margin-top:14px">' + SL.esc(s.matiere) + "</h2></div>" +
-          '<div class="slot-person" style="margin-top:20px"><div class="avatar ' + (offre ? "" : "blue") + '">' + SL.initials(a) + '</div><div><div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + SL.esc(a.annee) + " · ENSC" + (a.bio ? " · " + SL.esc(a.bio) : "") + "</div></div></div>" +
+          '<div class="modal-center"><span class="chip ' + cls + '">' + UI.typeLabel(offre) + "</span>" +
+          '<h2 style="margin-top:14px">' + SL.esc(s.matiere) + "</h2>" +
+          (a.annee ? '<div class="muted" style="margin-top:4px">Niveau ' + SL.esc(a.annee) + "</div>" : "") + "</div>" +
+          '<div class="slot-person" style="margin-top:20px"><div class="avatar ' + cls + '">' + SL.initials(a) + '</div><div><div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + SL.esc(a.annee || "") + " · ENSC" + (a.bio ? " · " + SL.esc(a.bio) : "") + "</div></div></div>" +
           '<div class="info-rows">' +
           row("calendar", "Date", SL.fmtLong(s.date)) +
           row("clock", "Horaire", s.debut + " – " + s.fin) +
           row("pin", "Lieu", s.lieu === "En ligne (visio)" ? s.lieu : "ENSC · " + s.lieu) +
-          row("graduation", "Niveau", s.annee || "Tous niveaux") +
           row("book", offre ? "Contenu de la séance" : "Ce qui bloque", s.details || "Pas de détails supplémentaires.") +
           "</div>" +
-          '<div class="modal-actions"><button class="btn btn-outline" data-msg>' + UI.icon("message") + "Envoyer un message</button>" +
+          '<div class="modal-actions">' + (mine ? "" : '<button class="btn btn-outline" data-msg>' + UI.icon("message") + "Envoyer un message</button>") +
           '<button class="btn btn-primary" data-book>' + (offre ? "Réserver ce créneau" : "Je peux aider") + "</button></div>",
           { size: "sm" });
-        m.el.querySelector("[data-msg]").onclick = function () {
+        var msgBtn = m.el.querySelector("[data-msg]");
+        if (msgBtn) msgBtn.onclick = function () {
           SL.getOrCreateConversation(me.id, a.id).then(function (cid) { location.href = "messagerie.html?c=" + cid; }, function (err) { UI.toast(err.message); });
         };
         m.el.querySelector("[data-book]").onclick = function () { m.close(); book(id); };
@@ -117,14 +121,23 @@
       function book(id) {
         if (booking) return;
         var s = SL.getSlot(id); if (!s) return;
+        if (SL.isMine(s)) {
+          UI.modal('<div class="modal-center"><div class="ok-icon warn">' + UI.icon("x") + "</div>" +
+            "<h2>C’est ton propre créneau</h2>" +
+            '<p class="modal-sub">Tu ne peux pas ' + (s.type === "offre" ? "réserver ta propre aide" : "répondre à ta propre demande") +
+            ". Tu peux la retirer depuis <strong>Mes séances</strong>.</p></div>" +
+            '<div class="modal-actions"><button class="btn btn-outline" data-close>Compris</button><a class="btn btn-primary" href="seances.html?tab=publies">Voir mes publications</a></div>',
+            { size: "sm" });
+          return;
+        }
         var a = SL.getUser(s.auteurId), offre = s.type === "offre";
         // Petite fenêtre de confirmation avant de réserver
         var texte = (offre
-            ? "Tu vas réserver le cours de <b>" + SL.esc(s.matiere) + "</b> avec <b>" + SL.esc(SL.fullName(a)) + "</b>"
+            ? "Tu vas réserver l’aide en <b>" + SL.esc(s.matiere) + "</b> avec <b>" + SL.esc(SL.fullName(a)) + "</b>"
             : "Tu vas aider <b>" + SL.esc(SL.fullName(a)) + "</b> en <b>" + SL.esc(s.matiere) + "</b>") +
           "<br>" + SL.esc(SL.fmtLong(s.date)) + " · " + SL.esc(s.debut) + " – " + SL.esc(s.fin) + " · " + SL.esc(s.lieu) +
           "<br><br>" + SL.esc(SL.fullName(a).split(" ")[0]) + " sera prévenu(e) tout de suite.";
-        UI.confirmDialog(offre ? "Réserver ce cours ?" : "Proposer ton aide ?", texte, offre ? "Oui, je réserve" : "Oui, je peux aider")
+        UI.confirmDialog(offre ? "Réserver cette aide ?" : "Proposer ton aide ?", texte, offre ? "Oui, je réserve" : "Oui, je peux aider")
           .then(function (ok) {
             if (!ok) return;
             booking = true;

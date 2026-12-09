@@ -79,6 +79,7 @@ public record LoginRequest(string? Email, string? Password);
 public record RegisterRequest(string? Prenom, string? Nom, string? Email, string? Password, string? Annee);
 public record ProfileRequest(string? Prenom, string? Nom, string? Annee, string? Genre, string? Bio, List<string>? Aide, List<string>? Besoin);
 public record PasswordRequest(string? OldPassword, string? NewPassword);
+public record DeleteAccountRequest(string? Password);
 public record SlotRequest(string? Type, string? Matiere, string? Annee, string? Date, string? Debut, string? Fin, string? Lieu, string? Details);
 public record CompleteRequest(int? Rating, string? Feedback);
 public record NewConversationRequest(int OtherUserId);

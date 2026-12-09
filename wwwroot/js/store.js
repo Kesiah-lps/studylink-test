@@ -152,6 +152,9 @@
     };
     return api("PUT", "me", body).then(afterWrite);
   }
+  function deleteAccount(password) {
+    return api("POST", "me/delete", { password: password });
+  }
   function changePassword(oldPassword, newPassword) {
     return api("PUT", "me/password", { oldPassword: oldPassword, newPassword: newPassword });
   }
@@ -189,11 +192,13 @@
   function learnerOf(sl) { return sl.type === "offre" ? sl.reservedBy : sl.auteurId; }
   function otherOf(sl, me) { return sl.auteurId === me ? sl.reservedBy : sl.auteurId; }
 
-  function availableSlots(me) {
+  /** Créneaux ouverts et à venir. Avec includeMine, on garde aussi les siens (visibles mais non réservables). */
+  function availableSlots(me, includeMine) {
     return cache.slots.filter(function (s) {
-      return s.statut === "ouvert" && !s.reservedBy && s.auteurId !== me && !isPast(s);
+      return s.statut === "ouvert" && !s.reservedBy && (includeMine || s.auteurId !== me) && !isPast(s);
     }).sort(function (a, b) { return slotStart(a) - slotStart(b); });
   }
+  function isMine(sl) { return !!(cache.me && sl && sl.auteurId === cache.me.id); }
   function createSlot(data) {
     return api("POST", "slots", {
       type: data.type, matiere: data.matiere, annee: data.annee, date: data.date,
@@ -272,6 +277,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /** Texte en minuscules et sans accents : « Hélia » et « helia » donnent la même chose. */
+  function norm(t) {
+    t = String(t == null ? "" : t).toLowerCase();
+    return t.normalize ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : t;
+  }
   function param(name) { return new URLSearchParams(location.search).get(name); }
 
   window.SL = {
@@ -287,6 +297,6 @@
     getOrCreateConversation: getOrCreateConversation, conversationsFor: conversationsFor, unreadIn: unreadIn, unreadTotal: unreadTotal,
     markConvRead: markConvRead, sendMessage: sendMessage,
     notificationsFor: notificationsFor, markNotifsRead: markNotifsRead, markNotifRead: markNotifRead,
-    esc: esc, param: param
+    esc: esc, norm: norm, param: param, isMine: isMine, deleteAccount: deleteAccount
   };
 })();

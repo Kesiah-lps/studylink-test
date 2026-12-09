@@ -50,6 +50,7 @@ public static class ApiEndpoints
 
         auth.MapPut("/me", UpdateProfile);
         auth.MapPut("/me/password", ChangePassword);
+        auth.MapPost("/me/delete", DeleteAccount);
 
         auth.MapPost("/slots", CreateSlot);
         auth.MapPost("/slots/{id:int}/reserve", ReserveSlot);
@@ -241,6 +242,48 @@ public static class ApiEndpoints
         return Results.Ok(new { ok = true });
     }
 
+    /// <summary>Suppression définitive du compte et des données personnelles (RGPD).</summary>
+    static async Task<IResult> DeleteAccount(DeleteAccountRequest req, HttpContext http, StudyLinkContext db)
+    {
+        var me = Me(http);
+        var u = await db.Users.FirstAsync(x => x.Id == me);
+        if (string.IsNullOrEmpty(req.Password) ||
+            Hasher.VerifyHashedPassword(u, u.PasswordHash, req.Password) == PasswordVerificationResult.Failed)
+            return Fail("Mot de passe incorrect.", "password");
+
+        var now = Clock.Now;
+
+        // Séances que j'avais réservées : elles redeviennent disponibles pour leur auteur
+        var reservees = await db.Slots.Where(x => x.ReservedById == me).ToListAsync();
+        foreach (var s in reservees)
+        {
+            if (s.Statut == "reserve" && s.Start > now)
+            {
+                Notify(db, s.AuteurId, $"La séance « {s.Matiere} » du {FmtShort(s.Date)} est annulée : l'autre étudiant a supprimé son compte. Ton créneau est de nouveau visible.", "seances.html");
+                s.Statut = "ouvert";
+            }
+            s.ReservedById = null;
+        }
+
+        // Mes annonces : on prévient les inscrits des séances à venir, puis on les supprime
+        var miennes = await db.Slots.Where(x => x.AuteurId == me).ToListAsync();
+        foreach (var s in miennes.Where(x => x.ReservedById != null && x.Statut == "reserve" && x.Start > now))
+            Notify(db, s.ReservedById!.Value, $"La séance « {s.Matiere} » du {FmtShort(s.Date)} est annulée : l'autre étudiant a supprimé son compte.", "seances.html");
+        db.Slots.RemoveRange(miennes);
+
+        // Mes conversations (messages et participants supprimés en cascade)
+        var convs = await db.Conversations.Include(c => c.Participants).Include(c => c.Messages)
+            .Where(c => c.Participants.Any(p => p.UserId == me)).ToListAsync();
+        db.Conversations.RemoveRange(convs);
+
+        // Matières et notifications sont supprimées en cascade avec le compte
+        db.Users.Remove(u);
+        await db.SaveChangesAsync();
+
+        await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Results.Ok(new { ok = true });
+    }
+
     // =====================================================================
     //  Créneaux
     // =====================================================================
@@ -251,7 +294,9 @@ public static class ApiEndpoints
         var matiere = (req.Matiere ?? "").Trim();
         if (matiere.Length == 0) return Fail("Indique la matière.", "matiere");
         matiere = Matieres.FirstOrDefault(m => string.Equals(m, matiere, StringComparison.OrdinalIgnoreCase)) ?? matiere;
-        if (!Annees.Contains(req.Annee ?? "")) return Fail("Choisis une année.", "annee");
+        // L'année n'est plus demandée pour « Proposer de l'aide » : on prend celle de l'auteur
+        var auteur = await db.Users.FirstAsync(x => x.Id == me);
+        var annee = Annees.Contains(req.Annee ?? "") ? req.Annee! : auteur.Annee;
         if (!DateOnly.TryParseExact(req.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
             return Fail("Choisis une date.", "date");
         if (!TimeOnly.TryParseExact(req.Debut, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var debut))
@@ -267,10 +312,32 @@ public static class ApiEndpoints
 
         var s = new Slot
         {
-            Type = req.Type!, AuteurId = me, Matiere = matiere, Annee = req.Annee!, Date = date, Debut = debut, Fin = fin,
+            Type = req.Type!, AuteurId = me, Matiere = matiere, Annee = annee, Date = date, Debut = debut, Fin = fin,
             Lieu = lieu, Details = details, Statut = "ouvert", CreatedAt = DateTime.UtcNow
         };
         db.Slots.Add(s);
+
+        // Notifications : confirmation pour l'auteur + étudiants intéressés par la matière
+        var quand = FmtShort(date) + " à " + Dto.Hm(debut);
+        var offre = s.Type == "offre";
+        Notify(db, me, offre
+            ? $"Ton aide en {matiere} du {quand} est publiée."
+            : $"Ta demande d'aide en {matiere} du {quand} est publiée.", "seances.html");
+        var kind = offre ? "besoin" : "aide";   // une aide proposée intéresse ceux qui ont besoin, et inversement
+        var interesses = await db.UserSubjects.AsNoTracking()
+            .Where(x => x.Kind == kind && x.UserId != me)
+            .Select(x => new { x.UserId, x.Matiere })
+            .ToListAsync();
+        var lien = "creneaux.html?tab=" + s.Type + "&matiere=" + Uri.EscapeDataString(matiere);
+        foreach (var uid in interesses
+                     .Where(x => string.Equals(x.Matiere, matiere, StringComparison.OrdinalIgnoreCase))
+                     .Select(x => x.UserId).Distinct().Take(100))
+        {
+            Notify(db, uid, offre
+                ? $"Nouvelle aide proposée en {matiere} par {FullName(auteur)} ({quand})."
+                : $"{FullName(auteur)} cherche de l'aide en {matiere} ({quand}).", lien);
+        }
+
         await db.SaveChangesAsync();
         return Results.Ok(new { ok = true, slot = Dto.Slot(s) });
     }
@@ -323,12 +390,17 @@ public static class ApiEndpoints
             s.ReservedById = null;
             s.Statut = s.End < Clock.Now ? "annule" : "ouvert";
             Notify(db, s.AuteurId, $"{FullName(meU)} a annulé sa participation à « {s.Matiere} » du {FmtShort(s.Date)}. Ton créneau est de nouveau visible.", "seances.html");
+            var auteurU = await db.Users.FirstOrDefaultAsync(x => x.Id == s.AuteurId);
+            Notify(db, me, $"Tu as annulé ta participation à « {s.Matiere} » du {FmtShort(s.Date)}. {(auteurU != null ? auteurU.Prenom + " a été prévenu(e)." : "")}", "seances.html");
         }
         else if (s.AuteurId == me)
         {
             // Je supprime ma publication
             if (s.ReservedById != null)
                 Notify(db, s.ReservedById.Value, $"{FullName(meU)} a annulé le créneau « {s.Matiere} » du {FmtShort(s.Date)}.", "seances.html");
+            Notify(db, me, s.ReservedById != null
+                ? $"Tu as annulé « {s.Matiere} » du {FmtShort(s.Date)}. L'autre étudiant a été prévenu."
+                : $"Ton annonce « {s.Matiere} » du {FmtShort(s.Date)} a bien été retirée.", "seances.html");
             s.Statut = "annule";
         }
         else return Fail("Ce créneau ne te concerne pas.", status: 403);

@@ -66,6 +66,12 @@
             <div class="field-error"></div>
           </div>
         </div>
+        <div class="field" data-f="consentement" style="margin-top:18px">
+          <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="consentement" style="margin-top:3px">
+            <span>J’accepte que StudyLink utilise mes données pour organiser l’entraide, comme décrit dans la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.*</span></label>
+          <div class="field-error"></div>
+        </div>
         <div style="text-align:center;margin-top:26px">
           <button class="btn btn-primary" type="submit" style="width:100%;max-width:410px">Créer mon compte</button>
           <p class="auth-alt" style="margin-top:14px">Déja inscrit ? <a href="connexion.html">Se connecter</a></p>
@@ -99,7 +105,8 @@
           email: !val("email").trim() ? "Indique ton adresse mail."
             : !/^[^\s@]+@ensc\.fr$/i.test(val("email").trim()) ? "Utilise ton adresse étudiante @ensc.fr." : "",
           password: val("password").length < 8 ? "8 caractères minimum." : "",
-          confirm: val("confirm") !== val("password") || !val("confirm") ? "Les mots de passe ne correspondent pas." : ""
+          confirm: val("confirm") !== val("password") || !val("confirm") ? "Les mots de passe ne correspondent pas." : "",
+          consentement: document.getElementById("consentement").checked ? "" : "Coche la case pour accepter la politique de confidentialité."
         };
         var ok = true;
         Object.keys(errors).forEach(function (k) { setErr(k, errors[k]); if (errors[k]) ok = false; });

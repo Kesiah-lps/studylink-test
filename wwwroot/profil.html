@@ -26,9 +26,9 @@
           <button class="btn btn-outline btn-block" style="margin-top:18px" data-logout><span data-ic="logout"></span>Se déconnecter</button>
         </div>
         <div class="profile-card">
-          <h3>Démo</h3>
-          <p class="muted" style="font-size:13px">Les données sont stockées dans ton navigateur. Tu peux revenir aux données de démonstration d’origine.</p>
-          <button class="btn btn-ghost btn-sm" id="reset" style="margin-top:10px;padding-left:0"><span data-ic="refresh"></span>Réinitialiser la démo</button>
+          <h3>Mes données</h3>
+          <p class="muted" style="font-size:13px">Tu gardes la main sur tes informations. <a href="confidentialite.html">Politique de confidentialité</a></p>
+          <button class="btn btn-ghost btn-sm" id="delete-account" style="margin-top:10px;padding-left:0;color:var(--red)"><span data-ic="trash"></span>Supprimer mon compte</button>
         </div>
       </div>
 
@@ -126,11 +126,22 @@
         });
       });
 
-      document.getElementById("reset").onclick = function () {
-        UI.confirmDialog("Réinitialiser la démo ?", "Toutes les données (comptes créés, créneaux, messages) seront remplacées par les données de démonstration et tu seras déconnecté·e.", "Réinitialiser", true)
-          .then(function (ok) {
-            if (ok) SL.resetDemo().then(function (r) { if (r.ok) location.href = "index.html"; else UI.toast(r.error); });
+      document.getElementById("delete-account").onclick = function () {
+        var m = UI.modal('<h2 style="font-size:22px">Supprimer mon compte ?</h2>' +
+          '<p class="modal-sub" style="text-align:left">Ton profil, tes annonces, tes séances et tes messages seront effacés définitivement. Les étudiants avec qui tu avais une séance à venir seront prévenus.</p>' +
+          '<div class="field" data-f="del-pw" style="margin-top:14px"><label for="del-pw">Confirme avec ton mot de passe</label><input class="input" id="del-pw" type="password" autocomplete="current-password" autofocus><div class="field-error"></div></div>' +
+          '<div class="modal-actions"><button class="btn btn-outline" data-close>Garder mon compte</button><button class="btn btn-danger" data-ok>Supprimer définitivement</button></div>', { size: "sm" });
+        var ok = m.el.querySelector("[data-ok]"), field = m.el.querySelector('[data-f="del-pw"]');
+        ok.onclick = function () {
+          var pw = m.el.querySelector("#del-pw").value;
+          if (!pw) { field.classList.add("invalid"); field.querySelector(".field-error").textContent = "Mot de passe requis."; return; }
+          ok.disabled = true;
+          SL.deleteAccount(pw).then(function (r) {
+            if (r.ok) { location.href = "index.html"; return; }
+            ok.disabled = false;
+            field.classList.add("invalid"); field.querySelector(".field-error").textContent = r.error || "Impossible de supprimer le compte.";
           });
+        };
       };
   });
   </script>

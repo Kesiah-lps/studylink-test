@@ -69,7 +69,7 @@
     el.innerHTML = '<div class="inner">' + logoHTML() + '<a class="header-back" href="index.html">' + icon("arrowLeft") + "Retour à l’accueil</a></div>";
   }
   function footerHTML() {
-    return "<span>StudyLink · L’entraide entre étudiants de l’ENSC</span><span>Année universitaire 2026 — 2027</span>";
+    return "<span>StudyLink · L’entraide entre étudiants de l’ENSC</span><span><a href=\"confidentialite.html\">Confidentialité</a> · Année universitaire 2026 — 2027</span>";
   }
   function publicFooter() { var f = document.getElementById("site-footer"); if (f) { f.className = "site-footer"; f.innerHTML = footerHTML(); } }
   function bindLogout(root) {
@@ -201,17 +201,21 @@
   }
 
   /* ---------- Carte de créneau ---------- */
+  function typeLabel(offre) { return offre ? "Aide proposée" : "Demande d’aide"; }
   function slotCard(s) {
     var a = SL.getUser(s.auteurId);
-    var offre = s.type === "offre";
-    return '<article class="slot-card" data-id="' + s.id + '">' +
-      '<div class="slot-type">' + (offre ? "Cours proposé" : "Demande de l’aide") + "</div>" +
-      '<div class="slot-person"><div class="avatar ' + (offre ? "" : "blue") + '">' + SL.initials(a) + "</div><div>" +
-      '<div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + SL.esc(a ? a.annee : "") + " · ENSC</div></div></div>" +
-      '<div class="slot-subject">' + SL.esc(s.matiere) + (s.annee ? ' <span class="muted">· niveau ' + SL.esc(s.annee) + "</span>" : "") + "</div>" +
+    var offre = s.type === "offre", cls = offre ? "offre" : "demande";
+    var mine = SL.isMine(s);
+    var niveau = a && a.annee ? "Niveau " + a.annee : "";
+    return '<article class="slot-card ' + cls + (mine ? " mine" : "") + '" data-id="' + s.id + '">' +
+      '<div class="slot-type"><span class="chip ' + cls + '">' + typeLabel(offre) + "</span>" + (mine ? '<span class="chip grey">Ton annonce</span>' : "") + "</div>" +
+      '<h3 class="slot-subject">' + SL.esc(s.matiere) + "</h3>" +
+      (niveau ? '<div class="slot-level">' + icon("graduation") + SL.esc(niveau) + "</div>" : "") +
+      '<div class="slot-person"><div class="avatar ' + cls + '">' + SL.initials(a) + "</div><div>" +
+      '<div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + (offre ? "Tuteur·rice" : "Cherche de l’aide") + " · ENSC</div></div></div>" +
       '<div class="slot-detail">' + SL.esc(s.details || "Pas de détails supplémentaires.") + "</div>" +
-      '<div class="slot-date">' + SL.fmtShort(s.date) + " · " + s.debut + "</div>" +
-      '<div class="slot-actions"><button class="btn btn-outline" data-info>Infos</button><button class="btn btn-primary" data-book>Réserver</button></div></article>';
+      '<div class="slot-date">' + SL.fmtShort(s.date) + " · " + s.debut + " – " + s.fin + "</div>" +
+      '<div class="slot-actions"><button class="btn btn-outline" data-info>Infos</button><button class="btn btn-primary" data-book>' + (offre ? "Réserver" : "Je peux aider") + "</button></div></article>";
   }
 
   /* ---------- Sélecteurs de formulaires ---------- */
@@ -237,7 +241,7 @@
     icon: icon, hydrateIcons: hydrateIcons, FILLED: FILLED, logoHTML: logoHTML,
     publicHeader: publicHeader, authHeader: authHeader, publicFooter: publicFooter, appShell: appShell, bindLogout: bindLogout, refreshUnread: refreshUnread,
     modal: modal, confirmDialog: confirmDialog, toast: toast, flash: flash, showFlash: showFlash,
-    bindPasswordToggles: bindPasswordToggles, slotCard: slotCard, fillSelect: fillSelect, timeOptions: timeOptions
+    bindPasswordToggles: bindPasswordToggles, slotCard: slotCard, typeLabel: typeLabel, fillSelect: fillSelect, timeOptions: timeOptions
   };
 
   document.addEventListener("DOMContentLoaded", showFlash);
