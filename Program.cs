@@ -86,6 +86,9 @@ var tz = builder.Configuration["TimeZone"] ?? "Europe/Paris";
 try { Clock.Zone = TimeZoneInfo.FindSystemTimeZoneById(tz); }
 catch (TimeZoneNotFoundException) { Clock.Zone = TimeZoneInfo.Local; }
 
+// Suppression automatique des créneaux passés depuis plus de 7 jours (Data/NettoyageSeances.cs)
+builder.Services.AddHostedService<NettoyageSeances>();
+
 var app = builder.Build();
 
 app.UseForwardedHeaders();

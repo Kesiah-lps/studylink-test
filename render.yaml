@@ -15,7 +15,7 @@ services:
       - key: Database__Provider
         value: PostgreSQL
       - key: Demo__Seed
-        value: "true"
+        value: "false"
 
 databases:
   - name: studylink-db

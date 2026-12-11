@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -66,6 +68,9 @@ public static class ApiEndpoints
 
         // Remise à zéro de la démo (désactivée sauf si Demo:AllowReset = true)
         api.MapPost("/demo/reset", ResetDemo);
+
+        // Vider complètement la base (désactivé sauf si la variable Admin__ResetKey est définie)
+        api.MapPost("/admin/reset", ResetDatabase);
     }
 
     // =====================================================================
@@ -501,6 +506,34 @@ public static class ApiEndpoints
     // =====================================================================
     //  Démo
     // =====================================================================
+    /// <summary>
+    /// Vide toutes les tables (comptes, créneaux, messages, notifications).
+    /// Protégé par la clé Admin:ResetKey (variable d'environnement Admin__ResetKey sur Render).
+    /// </summary>
+    static async Task<IResult> ResetDatabase(ResetRequest req, HttpContext http, StudyLinkContext db, IConfiguration config)
+    {
+        var key = config["Admin:ResetKey"] ?? "";
+        if (key.Length < 12)
+            return Fail("La remise à zéro est désactivée sur ce serveur (variable Admin__ResetKey absente ou trop courte).", status: 403);
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(req.Key ?? ""), Encoding.UTF8.GetBytes(key)))
+            return Fail("Clé incorrecte.", "key", 403);
+        if (config.GetValue("Demo:Seed", true))
+            return Fail("Mets d'abord la variable Demo__Seed à false sur Render : sinon les comptes de démo seraient recréés au prochain redémarrage.", status: 409);
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.Messages.ExecuteDeleteAsync();
+        await db.ConversationParticipants.ExecuteDeleteAsync();
+        await db.Conversations.ExecuteDeleteAsync();
+        await db.Notifications.ExecuteDeleteAsync();
+        await db.Slots.ExecuteDeleteAsync();
+        await db.UserSubjects.ExecuteDeleteAsync();
+        await db.Users.ExecuteDeleteAsync();
+        await tx.CommitAsync();
+
+        await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Results.Ok(new { ok = true });
+    }
+
     static async Task<IResult> ResetDemo(HttpContext http, StudyLinkContext db, IConfiguration config)
     {
         if (!config.GetValue<bool>("Demo:AllowReset"))

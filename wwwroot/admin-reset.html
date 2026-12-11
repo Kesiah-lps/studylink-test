@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Vider la base · StudyLink</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!--
+  Page d'administration (non liée dans le site).
+  Elle ne fonctionne que si la variable d'environnement Admin__ResetKey est définie sur le serveur
+  et que Demo__Seed vaut false. Après usage, supprimer Admin__ResetKey sur Render.
+-->
+<body>
+  <main class="legal" style="max-width:520px">
+    <h1>Vider la base de données</h1>
+    <p>Supprime <strong>définitivement</strong> tous les comptes, créneaux, séances, messages et notifications.
+      Il n’y a aucun retour en arrière possible.</p>
+    <form id="reset-form" class="form-card" style="margin-top:20px" novalidate>
+      <div class="field" data-f="key">
+        <label for="key">Clé d’administration (variable Admin__ResetKey)</label>
+        <input class="input" id="key" type="password" autocomplete="off">
+        <div class="field-error"></div>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label for="confirm">Tape <strong>VIDER</strong> pour confirmer</label>
+        <input class="input" id="confirm" autocomplete="off">
+      </div>
+      <button class="btn btn-danger" type="submit" style="margin-top:18px">Vider la base</button>
+      <p id="result" style="margin-top:14px"></p>
+    </form>
+  </main>
+  <script>
+    document.getElementById("reset-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var out = document.getElementById("result");
+      if (document.getElementById("confirm").value.trim() !== "VIDER") { out.textContent = "Tape VIDER pour confirmer."; return; }
+      var btn = e.target.querySelector("button"); btn.disabled = true;
+      out.textContent = "Suppression en cours…";
+      fetch("api/admin/reset", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ key: document.getElementById("key").value })
+      }).then(function (r) { return r.json().catch(function () { return { ok: false, error: "Erreur du serveur (" + r.status + ")." }; }); })
+        .then(function (j) {
+          btn.disabled = false;
+          out.textContent = j.ok ? "✅ Base vidée. Pense à supprimer la variable Admin__ResetKey sur Render." : "❌ " + (j.error || "Échec.");
+          if (j.ok) e.target.reset();
+        }, function () { btn.disabled = false; out.textContent = "❌ Impossible de joindre le serveur."; });
+    });
+  </script>
+</body>
+</html>
