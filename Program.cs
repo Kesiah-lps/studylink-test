@@ -106,7 +106,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseDefaultFiles();   // "/" → wwwroot/index.html
-app.UseStaticFiles();    // pages HTML, CSS, JS (dossier wwwroot)
+// Pages HTML, CSS, JS (dossier wwwroot).
+// « no-cache » : le navigateur revérifie chaque fichier à chaque visite (réponse 304 rapide s'il n'a pas changé),
+// pour que les mises à jour du site soient prises en compte tout de suite, sans Ctrl+F5.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
