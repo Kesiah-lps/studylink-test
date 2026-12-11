@@ -551,3 +551,6 @@ a.tile:focus-visible { outline: 3px solid #8b506855; outline-offset: 2px; }
 .legal table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
 .legal th, .legal td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
 .legal th { background: var(--pink-50); }
+
+/* Niveau de l'étudiant à côté de son nom */
+.level-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #efedf1; color: #4d4a5e; vertical-align: 2px; }

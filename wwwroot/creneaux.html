@@ -98,8 +98,8 @@
         var m = UI.modal(
           '<div class="modal-center"><span class="chip ' + cls + '">' + UI.typeLabel(offre) + "</span>" +
           '<h2 style="margin-top:14px">' + SL.esc(s.matiere) + "</h2>" +
-          (a.annee ? '<div class="muted" style="margin-top:4px">Niveau ' + SL.esc(a.annee) + "</div>" : "") + "</div>" +
-          '<div class="slot-person" style="margin-top:20px"><div class="avatar ' + cls + '">' + SL.initials(a) + '</div><div><div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + SL.esc(a.annee || "") + " · ENSC" + (a.bio ? " · " + SL.esc(a.bio) : "") + "</div></div></div>" +
+          "</div>" +
+          '<div class="slot-person" style="margin-top:20px"><div class="avatar ' + cls + '">' + SL.initials(a) + '</div><div><div class="name">' + SL.esc(SL.fullName(a)) + (a.annee ? ' <span class="level-tag">' + SL.esc(a.annee) + "</span>" : "") + '</div><div class="meta">' + (offre ? "Tuteur·rice" : "Cherche de l’aide") + " · ENSC" + (a.bio ? " · " + SL.esc(a.bio) : "") + "</div></div></div>" +
           '<div class="info-rows">' +
           row("calendar", "Date", SL.fmtLong(s.date)) +
           row("clock", "Horaire", s.debut + " – " + s.fin) +

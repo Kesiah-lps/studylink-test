@@ -206,13 +206,11 @@
     var a = SL.getUser(s.auteurId);
     var offre = s.type === "offre", cls = offre ? "offre" : "demande";
     var mine = SL.isMine(s);
-    var niveau = a && a.annee ? "Niveau " + a.annee : "";
     return '<article class="slot-card ' + cls + (mine ? " mine" : "") + '" data-id="' + s.id + '">' +
       '<div class="slot-type"><span class="chip ' + cls + '">' + typeLabel(offre) + "</span>" + (mine ? '<span class="chip grey">Ton annonce</span>' : "") + "</div>" +
       '<h3 class="slot-subject">' + SL.esc(s.matiere) + "</h3>" +
-      (niveau ? '<div class="slot-level">' + icon("graduation") + SL.esc(niveau) + "</div>" : "") +
       '<div class="slot-person"><div class="avatar ' + cls + '">' + SL.initials(a) + "</div><div>" +
-      '<div class="name">' + SL.esc(SL.fullName(a)) + '</div><div class="meta">' + (offre ? "Tuteur·rice" : "Cherche de l’aide") + " · ENSC</div></div></div>" +
+      '<div class="name">' + SL.esc(SL.fullName(a)) + (a && a.annee ? ' <span class="level-tag">' + SL.esc(a.annee) + "</span>" : "") + '</div><div class="meta">' + (offre ? "Tuteur·rice" : "Cherche de l’aide") + " · ENSC</div></div></div>" +
       '<div class="slot-detail">' + SL.esc(s.details || "Pas de détails supplémentaires.") + "</div>" +
       '<div class="slot-date">' + SL.fmtShort(s.date) + " · " + s.debut + " – " + s.fin + "</div>" +
       '<div class="slot-actions"><button class="btn btn-outline" data-info>Infos</button><button class="btn btn-primary" data-book>' + (offre ? "Réserver" : "Je peux aider") + "</button></div></article>";
