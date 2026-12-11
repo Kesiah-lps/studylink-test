@@ -30,6 +30,7 @@ function initSlotForm(type) {
 
   function setErr(f, msg) {
     var el = form.querySelector('[data-f="' + f + '"]');
+    if (!el) return; // champ absent de ce formulaire (ex. « année » dans Proposer de l'aide)
     el.classList.toggle("invalid", !!msg);
     el.querySelector(".field-error").textContent = msg || "";
   }
